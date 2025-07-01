@@ -1,0 +1,107 @@
+.newTempView {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    // align-items: center;
+    width: 100%;
+    height: 100vh;
+}
+
+.bgColor,
+.whiteCircle,
+.sliderView,
+.setTemp,
+.icons
+{
+    position: absolute;
+    width: 750rpx;
+    height: 750rpx;;
+    display: flex;
+}
+
+.bgColor {
+    width: 750rpx;
+    height: 750rpx;;
+    z-index: 1;
+}
+
+.whiteCircle {
+    width: 432rpx;
+    height: 432rpx;
+    top: 158rpx;
+    left: 158rpx;
+    background-color: #fff;
+    border-radius: 50%;
+    z-index: 5;
+    // pointer-events: none; /* 关键修复：允许事件穿透 */
+}
+
+.sliderView {
+    flex-direction: column;
+    width: 100%;
+    // pointer-events: none
+}
+
+.slider {
+    position: relative;
+    pointer-events: auto;
+    z-index: 4;
+}
+
+.tempBtn {
+    z-index: 5;
+    top: 470rpx;
+    pointer-events: auto;
+    position: absolute;
+    flex-direction: row;
+    justify-content: space-between;
+    display: flex;
+    width: 584rpx;
+}
+
+.setTemp {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    top: 206rpx;
+    z-index: 6;
+    pointer-events: none;
+}
+
+.tempTextGroup {
+    position: relative;
+    flex-direction: row;
+    display: flex;
+    // align-items: baseline;
+    justify-content: center;
+}
+
+.tempNum {
+    position: relative;
+    display: flex;
+    text-align: center;
+    font-size: 120rpx;
+    font-weight: bold;
+}
+
+.tempUnit {
+    position: relative;
+    display: flex;
+    font-size: 32rpx;
+    vertical-align: top;
+    padding: 4% 2% 0 2%;
+}
+
+.tempStr {
+    position: relative;
+    font-size: 13px;
+    text-align: center;
+    color: #63676B;
+    bottom: 20rpx;
+}
+
+.icons {
+    position: relative;
+    z-index: 5;
+    pointer-events: none
+}

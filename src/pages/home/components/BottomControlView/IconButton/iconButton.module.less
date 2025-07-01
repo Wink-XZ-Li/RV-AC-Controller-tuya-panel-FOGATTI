@@ -1,0 +1,62 @@
+// 新增控制项容器
+.controlUnit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16rpx; // 控制方块与文字的间距
+}
+
+.controlItem {
+    padding: 12px;
+    position: relative;
+    border-radius: 16px;
+    aspect-ratio: 1;
+    width: 100%; // 使方块填满容器宽度
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: visible;
+    transition: background-color 0.5s ease;
+}
+
+.controlItem::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        #5d9fff 0%,
+        #7cc0f7 41.1765%,
+        #9be1ef 100%
+    );
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    z-index: 0;
+    border-radius: 16px;
+}
+
+.controlItem.blueColor::before {
+    opacity: 1;
+}
+
+.whiteColor {
+    background-color: #ffffff;
+}
+
+.controlItem > * {
+    position: relative;
+    z-index: 1; /* 保证内容在遮罩之上 */
+}
+
+// 新增底部文字样式
+.caption {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.4;
+    text-align: center;
+    white-space: nowrap;
+    background: transparent;
+    overflow: visible;
+    width: 100%; // 确保文字对齐方块中心
+}

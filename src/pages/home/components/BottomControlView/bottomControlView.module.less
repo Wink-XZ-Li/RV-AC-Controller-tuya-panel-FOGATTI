@@ -1,0 +1,229 @@
+.view {
+    position: relative;
+    width: 100%;
+    transition: height 0.1s ease;
+}
+
+.dragHandle {
+    padding: 12px 0;
+    display: flex;
+    justify-content: center;
+    touch-action: none;
+}
+
+.handleIndicator {
+    width: 40px;
+    height: 4px;
+    background-color: #ddd;
+    border-radius: 2px;
+}
+
+.controlGroup {
+    display: grid;
+    background: #f7f7f7;
+    grid-template-columns: repeat(4, 1fr); // 保持4列布局
+    gap: 30rpx 60rpx; // 调整间隙（行间隙 8px，列间隙 16px）
+    border-radius: 16px;
+    padding: 16px;
+    margin: 0 18px 9px 18px;
+}
+
+// 风速
+.speedGroupShow {
+    display: flex;
+    background: #f7f7f7;
+    flex-direction: column;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 0 18px 9px 18px;
+    opacity: 1;
+    transition: 
+        height 0.3s ease, 
+        margin 0.5s ease,
+        padding 0.5s ease,
+        opacity 0.5s ease;
+}
+
+// 风速
+.speedGroupCollapse {
+    display: flex;
+    background: #f7f7f7;
+    flex-direction: column;
+    border-radius: 16px;
+
+    opacity: 0;
+    padding: 0px 16px;
+    margin: 0 18px 0px 18px;
+    overflow: hidden;
+    transition: 
+        height 0.3s ease, 
+        margin 0.5s ease,
+        padding 0.5s ease,
+        opacity 0.5s ease;
+        
+    height: 0px;
+}
+
+.controlGroupShow {
+    display: grid;
+    background: #f7f7f7;
+    grid-template-columns: repeat(4, 1fr); // 保持4列布局
+    gap: 30rpx 60rpx; // 调整间隙（行间隙 8px，列间隙 16px）
+    border-radius: 16px;
+    padding: 16px;
+    margin: 0 18px 9px 18px;
+    overflow: visible;
+    opacity: 1;
+    transition: 
+        height 0.3s ease, 
+        margin 0.5s ease,
+        padding 0.5s ease,
+        gap 0.5s ease,
+        opacity 0.5s ease;
+}
+
+.controlGroupCollapse {
+    display: grid;
+    background: #f7f7f7;
+    grid-template-columns: repeat(4, 1fr); // 保持4列布局
+    gap: 30rpx 160rpx; // 调整间隙（行间隙 8px，列间隙 16px）
+    border-radius: 16px;
+    
+    opacity: 0;
+    padding: 0px 16px;
+    margin: 0 18px 0px 18px;
+    overflow: hidden;
+    transition: 
+        height 0.3s ease, 
+        margin 0.5s ease,
+        padding 0.5s ease,
+        gap 0.5s ease,
+        opacity 0.5s ease;
+    height: 0px;
+}
+
+.swingHeight {
+    height: 222rpx;
+}
+
+.modeHeight {
+    height: 443.8rpx;
+}
+
+.speedHeight {
+    height: 338rpx;
+}
+
+// 新增控制项容器
+.controlUnit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px; // 控制方块与文字的间距
+}
+
+.controlItem {
+    padding: 12px;
+    background: #ffffff;
+    border-radius: 16px;
+    aspect-ratio: 1;
+    width: 100%; // 使方块填满容器宽度
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+// 新增底部文字样式
+.caption {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.4;
+    text-align: center;
+    width: 100%; // 确保文字对齐方块中心
+}
+
+// 滤芯清洁百分比
+.filter {
+    position: relative;
+    display: flex;
+    background: #f7f7f7;
+    border-radius: 16px;
+    margin: 0 18px 9px 18px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.sectionBtn {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.sectionTitle {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    font-size: medium;
+    font-weight: normal;
+    margin-top: 5%;
+    margin-left: 5%;
+}
+
+.sectionTitleText {
+    padding-left: 5%;
+    color: black;
+}
+
+.filterIcon {
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    color: #ffffff;
+    width: 40px;
+    height: 40px;
+    border-radius: 20rpx;
+    background: linear-gradient(
+        180deg,
+        #5d9fff 0%,
+        #7cc0f7 41.1765%,
+        #9be1ef 100%
+    );
+}
+
+// .reportIcon {
+//     display: flex;
+//     width: 40px;
+//     height: 40px;
+// }
+
+.sectionTitleLogo {
+    margin-right: 4px;
+}
+
+
+
+.speedGroupIconRow {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    // width: 100%;
+    height: 20px;
+    margin: 10px 4rpx 10px 4rpx;
+}
+
+.triangleIndicator {
+    position: relative;
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-bottom: 14px solid #f7f7f7;
+    transition: border-bottom-color 0.5s;
+}
