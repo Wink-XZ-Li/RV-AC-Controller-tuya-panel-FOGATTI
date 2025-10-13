@@ -60,9 +60,9 @@ export default function TopTemperatureView() {
     const fanSpeed = useProps(state => state)["fan_speed_enum"]
     const mode = useProps(state => state)["mode"]
     const fault = useProps(state => state)['fault']
-    const isSupportTurboSpeed = useProps(state => state)["support_turbo_speed"]
-    const isSupportAutoMode = useProps(state => state)["support_auto_mode"]
-    const isSupportLighting = useProps(state => state)["support_lighting"]
+    // const isSupportTurboSpeed = useProps(state => state)["support_turbo_speed"]
+    // const isSupportAutoMode = useProps(state => state)["support_auto_mode"]
+    // const isSupportLighting = useProps(state => state)["support_lighting"]
 
     const [localTempPrt, setLocalTempPrt] = useState(0);
     const [isPressingAdd, setIsPressingAdd] = useState(false);
@@ -107,15 +107,15 @@ export default function TopTemperatureView() {
     //     return icons
     // }
 
-    let iconsArray_noAuto: IconType[] = [
-        IconType.airSupply,//1
-        IconType.dry,//2
-        IconType.heat,//3
-        IconType.timing,//4
-        IconType.cool,//5
-        IconType.sleep,//6
-        IconType.low,//7
-    ]
+    // let iconsArray_noAuto: IconType[] = [
+    //     IconType.airSupply,//1
+    //     IconType.dry,//2
+    //     IconType.heat,//3
+    //     IconType.timing,//4
+    //     IconType.cool,//5
+    //     IconType.sleep,//6
+    //     IconType.low,//7
+    // ]
 
     let iconsArray_auto: IconType[] = [
         IconType.dry,//1
@@ -127,12 +127,9 @@ export default function TopTemperatureView() {
         IconType.sleep,//7
         IconType.low,//8
     ]
-    
-    const iconsArray = isSupportAutoMode?iconsArray_auto:iconsArray_noAuto
-      
 
     // 圆环中图标位置
-    const [iconPositions, setIconPositions] = useState(getIconPositions(iconsArray_noAuto.length, 160, 375, 375))
+    const iconPositions = getIconPositions(iconsArray_auto.length, 160, 375, 375)
     
     // 根据unitRef的值返回温度单位
     const tempUnit = () : string => {
@@ -150,14 +147,6 @@ export default function TopTemperatureView() {
         updateIsTiming();
     //     console.log('updateIsTiming')
     }, [deviceId])
-
-    useEffect(() => {
-        if (isSupportAutoMode) {
-            setIconPositions(getIconPositions(iconsArray_auto.length, 160, 375, 375))
-        } else {
-            setIconPositions(getIconPositions(iconsArray_noAuto.length, 160, 375, 375))
-        }
-    }, [isSupportAutoMode])
     
     useEffect(() => {
         temp_cRef.current = temp_c;
@@ -371,22 +360,22 @@ export default function TopTemperatureView() {
             {iconPositions.map((pos, index) => {
                 // IconType.cool, IconType.dry, IconType.heat, IconType.autoMode, IconType.airSupply, IconType.timing, IconType.sleep
                 var status = IconStatus.on;
-                if (iconsArray[index] === IconType.cool) {
+                if (iconsArray_auto[index] === IconType.cool) {
                     status = mode==='cool'?IconStatus.on:IconStatus.off;
                 }
-                else if (iconsArray[index] === IconType.dry) {
+                else if (iconsArray_auto[index] === IconType.dry) {
                     status = mode==='dry'?IconStatus.on:IconStatus.off;
                 }
-                else if (iconsArray[index] === IconType.heat) {
+                else if (iconsArray_auto[index] === IconType.heat) {
                     status = mode==='heat'?IconStatus.on:IconStatus.off;
                 }
-                else if (iconsArray[index] === IconType.autoMode) {
+                else if (iconsArray_auto[index] === IconType.autoMode) {
                     status = mode==='autoMode'?IconStatus.on:IconStatus.off;
                 }
-                else if (iconsArray[index] === IconType.airSupply) {
+                else if (iconsArray_auto[index] === IconType.airSupply) {
                     status = mode==='airSupply'?IconStatus.on:IconStatus.off;
                 }
-                else if (iconsArray[index] === IconType.low) {
+                else if (iconsArray_auto[index] === IconType.low) {
                     let type = IconType.low;
                     if (fanSpeed === 'low') {
                         type = IconType.low;
@@ -413,16 +402,16 @@ export default function TopTemperatureView() {
                         />
                     )
                 }
-                else if (iconsArray[index] === IconType.timing) {
+                else if (iconsArray_auto[index] === IconType.timing) {
                     status = isTiming?IconStatus.on:IconStatus.off;
                     // console.log('isTiming: ', isTiming)
                 }
-                else if (iconsArray[index] === IconType.sleep) {
+                else if (iconsArray_auto[index] === IconType.sleep) {
                     status = sleep?IconStatus.on:IconStatus.off;
                 }
                 return (
                     <SvgIcon
-                    iconType={iconsArray[index]}
+                    iconType={iconsArray_auto[index]}
                     iconStatus={status}
                     left={(pos.x - 37 / 2)+'rpx'}
                     top={(pos.y - 37 / 2)+'rpx'}

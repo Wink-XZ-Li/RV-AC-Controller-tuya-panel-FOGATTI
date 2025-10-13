@@ -36,10 +36,11 @@ export default function BottomControlView(props: BottomControlViewProps) {
     const filter_health = useProps(state => state)["filter_health"]
     // 扫风档位
     const gearVertical = useProps(state => state)["gear_vertical"]
-    const isSupportTurboSpeed = useProps(state => state)["support_turbo_speed"]
-    const isSupportAutoMode = useProps(state => state)["support_auto_mode"]
-    const isSupportLighting = useProps(state => state)["support_lighting"]
-    const isSupportSwing = useProps(state => state)["support_swing"]
+    const swing = useProps(state => state)["switch_horizontal"]
+    // const isSupportTurboSpeed = useProps(state => state)["support_turbo_speed"]
+    // const isSupportAutoMode = useProps(state => state)["support_auto_mode"]
+    // const isSupportLighting = useProps(state => state)["support_lighting"]
+    // const isSupportSwing = useProps(state => state)["support_swing"]
 
     const unit = useProps(state => state)["temp_unit_convert"]
     const unitRef = useRef(unit);
@@ -133,8 +134,8 @@ export default function BottomControlView(props: BottomControlViewProps) {
     function myOpenTimerPage() {
         const setTempCRangeKeys = Array.from({ length: 16 }, (_, i) => i + 16);
         const setTempFRangeKeys = Array.from({ length: 28 }, (_, i) => i + 61);
-        const speedRangeKeys = isSupportTurboSpeed?['low', 'middle', 'high', 'turbo', 'auto']:['low', 'middle', 'high', 'auto'];
-        const modeRangeKeys = isSupportAutoMode?['cool', 'heat', 'airSupply', 'dry', 'autoMode']:['cool', 'heat', 'airSupply', 'dry'];
+        const speedRangeKeys = ['low', 'middle', 'high'];
+        const modeRangeKeys = ['cool', 'heat', 'airSupply', 'dry', 'autoMode'];
         const swingRangeKeys = ['30', '60', '90', 'auto'];
 
         openTimerPage({
@@ -162,27 +163,20 @@ export default function BottomControlView(props: BottomControlViewProps) {
                     rangeKeys: setTempFRangeKeys,
                     rangeValues: Array.from({ length: 28 }, (_, i) => (i + 61).toString())
                 },
-                {
-                    dpName: 'Speed',
-                    dpId: 5,
-                    selected: speedRangeKeys.findIndex(item=>item===fanSpeed),
-                    rangeKeys: speedRangeKeys,
-                    rangeValues: isSupportTurboSpeed?['Low', 'Middle', 'High', 'Turbo', 'Auto']:[ 'Low', 'Middle', 'High', 'Auto']
-                },
-                {
-                    dpName: 'Mode',
-                    dpId: 4,
-                    selected: modeRangeKeys.findIndex(item=>item===mode),
-                    rangeKeys: modeRangeKeys,
-                    rangeValues: isSupportAutoMode?['Cool', 'Heat', 'Air Supply', 'Dry', 'Auto']:['Cool', 'Heat', 'Air Supply', 'Dry']
-                },
-                isSupportSwing&&{
-                    dpName: 'Swing',
-                    dpId: 31,
-                    selected: swingRangeKeys.findIndex(item=>item===gearVertical),
-                    rangeKeys: swingRangeKeys,
-                    rangeValues: ['30˚', '60˚', '90˚', 'Auto']
-                }
+                // {
+                //     dpName: 'Speed',
+                //     dpId: 5,
+                //     selected: speedRangeKeys.findIndex(item=>item===fanSpeed),
+                //     rangeKeys: speedRangeKeys,
+                //     rangeValues: ['Low', 'Middle', 'High']
+                // },
+                // {
+                //     dpName: 'Mode',
+                //     dpId: 4,
+                //     selected: modeRangeKeys.findIndex(item=>item===mode),
+                //     rangeKeys: modeRangeKeys,
+                //     rangeValues: ['Cool', 'Heat', 'Air Supply', 'Dry', 'Auto']
+                // }
             ].filter(Boolean)
             ,
             success: () => {
@@ -194,9 +188,12 @@ export default function BottomControlView(props: BottomControlViewProps) {
         })
     }
 
-    let startX = 0;
-    let startY = 0;
-    let isHorizontal = false;
+    // 如果是干燥模式，风速不可调
+    if (mode==='dry') {
+        if (controlContentIndex === 1) {
+            setControlContentIndex(0);
+        }
+    }
 
     return (
         <View className={styles.view}>
@@ -209,31 +206,19 @@ export default function BottomControlView(props: BottomControlViewProps) {
                 
                     {/* 主控制group */}
                     <View className={styles.controlGroup} style={(controlContentIndex !== 0)&&{marginBottom: '0px'}}>
-                        {!isSupportSwing&&(
-                            <IconButton iconType={IconType.timing} iconStatus={IconStatus.on} onclick={() =>{
-                                // todo：打开定时页面
-                                myOpenTimerPage()
-                            }}/>
-                        )}
-                        {isSupportSwing&&
                         <IconButton 
-                        id='swingBtn'
                         iconType={IconType.swing} 
-                        iconStatus={controlContentIndex === 3 ? IconStatus.selected : IconStatus.on} 
-                        disabled={disable}
+                        iconStatus={swing ? IconStatus.selected : IconStatus.on} 
+                        disabled={!switch_power&&fault !== 0}
                         onclick={() =>{
-                            if (controlContentIndex !== 3) {
-                                setControlContentIndex(3);
-                            } else {
-                                setControlContentIndex(0);
-                            } 
-                        }}/>}
-
+                            actions["switch_horizontal"].set(!swing);
+                        }}/>
+                        
                         <IconButton 
                         id='speedBtn' 
                         iconType={IconType.speed} 
                         iconStatus={controlContentIndex === 1 ? IconStatus.selected : IconStatus.on} 
-                        disabled={disable}
+                        disabled={disable || mode==='dry'}
                         onclick={() =>{
                             if (controlContentIndex !== 1) {
                                 setControlContentIndex(1);
@@ -297,9 +282,9 @@ export default function BottomControlView(props: BottomControlViewProps) {
                     <IconButton iconType={IconType.dry} iconStatus={mode === 'dry' ? IconStatus.selected : IconStatus.on} onclick={() =>{
                         if (mode !== 'dry') {actions["mode"].set('dry')}
                     }}/>
-                    {isSupportAutoMode && (<IconButton iconType={IconType.autoMode} iconStatus={mode === 'autoMode' ? IconStatus.selected : IconStatus.on} onclick={() =>{
+                    <IconButton iconType={IconType.autoMode} iconStatus={mode === 'autoMode' ? IconStatus.selected : IconStatus.on} onclick={() =>{
                         if (mode !== 'autoMode') {actions["mode"].set('autoMode')}
-                    }}/>)}
+                    }}/>
                 </View>
 
                 {/* 风速控制 */}
@@ -308,7 +293,7 @@ export default function BottomControlView(props: BottomControlViewProps) {
                     >
                         <Slider
                             min={0}
-                            max={isSupportTurboSpeed?3:2}
+                            max={2}
                             maxTrackHeight="36rpx"
                             maxTrackRadius="18rpx"
                             maxTrackColor="#ffffff"//"linear-gradient(to right, #8adcec, #4c99fa)"
@@ -339,47 +324,28 @@ export default function BottomControlView(props: BottomControlViewProps) {
                         <View style={{width: "20px", height:"20px", display : 'flex'}}>
                             <SvgIcon iconType={IconType.high} iconStatus={IconStatus.on} width={18.5} height={18.5}/>
                         </View>
-                        {isSupportTurboSpeed&&<View style={{width: "20px", height:"20px", display : 'flex'}}>
-                            <SvgIcon iconType={IconType.trubo} iconStatus={IconStatus.on} width={18.5} height={18.5}/>
-                        </View>}
-                    </View>
-                    <View className={styles.controlGroup} style={{padding: 0, margin: 0}}>
-                        <IconButton iconType={IconType.autoSpeed} style={{padding: 0, margin: 0}} iconStatus={fanSpeed === 'auto' ? IconStatus.selected : IconStatus.on} onclick={() =>{
-                            if (fanSpeed !== 'auto') {actions["fan_speed_enum"].set('auto')}
-                        }}/>
                     </View>
                 </View>
                 
                 {/* 副控制group */}
                 <View className={styles.controlGroup}>
-                    {isSupportLighting && (
-                        <IconButton 
-                        iconType={IconType.lighting} 
-                        iconStatus={light ? IconStatus.selected : IconStatus.on} 
-                        disabled={fault !== 0}
-                        onclick={() =>{
-                            actions["light"].set(!light);
-                    }}/>)}
                     <IconButton 
-                    iconType={IconType.heatLink} 
-                    iconStatus={heaterLinkSwitch ? IconStatus.selected : IconStatus.on} 
+                    iconType={IconType.lighting} 
+                    iconStatus={light ? IconStatus.selected : IconStatus.on} 
                     disabled={fault !== 0}
                     onclick={() =>{
-                        actions["heat"].set(!heaterLinkSwitch);
+                        actions["light"].set(!light);
                     }}/>
                     <IconButton 
                     iconType={IconType.sleep} 
                     iconStatus={sleep ? IconStatus.selected : IconStatus.on} 
-                    disabled={disable}
+                    disabled={disable||(mode !== 'heat' && mode !== 'cool')}
                     onclick={() =>{
                         actions["sleep"].set(!sleep);
                     }}/>
-                    {isSupportSwing&&(
-                        <IconButton iconType={IconType.timing} iconStatus={IconStatus.on} onclick={() =>{
-                            // todo：打开定时页面
-                            myOpenTimerPage()
-                        }}/>
-                    )}
+                    <IconButton iconType={IconType.timing} iconStatus={IconStatus.on} onclick={() =>{
+                        myOpenTimerPage()
+                    }}/>
                 </View>
 
                 {/* 滤芯 */}

@@ -26,10 +26,10 @@ export default function FilterView() {
                     <View>Filter Status</View>
                     <View className={styles.content}>Remaining {filter_health}%</View>
                 </View>
-                <View className={styles.row}>
+                {/* <View className={styles.row}>
                     <View>Days Used</View>
                     <View className={styles.content}>{filter_unclean_days} Days</View>
-                </View>
+                </View> */}
             </View>
             </View>
             <Button 
