@@ -1,4 +1,4 @@
-## FOGATTI RV AC control panel (ray mini app) × Tuya OEM App
+## FOGATTI RV AC controller control panel (ray mini app) × Let Smart App
 
 Install project and start project
 
