@@ -59,6 +59,13 @@ export default function TopTemperatureView() {
     const sleep = useProps(state => state)["sleep"]
     const fanSpeed = useProps(state => state)["fan_speed_enum"]
     const mode = useProps(state => state)["mode"]
+    const unitMode = useRef(mode);
+
+    // 每次 mode 变化时，手动更新 ref
+    useEffect(() => {
+        unitMode.current = mode;
+    }, [mode]);
+
     const fault = useProps(state => state)['fault']
     // const isSupportTurboSpeed = useProps(state => state)["support_turbo_speed"]
     // const isSupportAutoMode = useProps(state => state)["support_auto_mode"]
@@ -68,7 +75,7 @@ export default function TopTemperatureView() {
     const [isPressingAdd, setIsPressingAdd] = useState(false);
     const [isPressingReduce, setIsPressingReduce] = useState(false);
 
-    const [isTiming, setIsTiming] = useState(false);
+    // const [isTiming, setIsTiming] = useState(false);
 
     const setTempMin = unitRef.current==='c' ? 16 : 61;
     const setTempMax = unitRef.current==='c' ? 31 : 88;
@@ -81,21 +88,21 @@ export default function TopTemperatureView() {
         query: { deviceId }
       } = getLaunchOptionsSync();
     // 更新是否有定时器在运行；
-    const updateIsTiming = () => {
-        syncTimerTask({
-            deviceId: deviceId,
-            category: 'timer',
-            success: (info) => {
-                // setIsTiming(false)
-                console.log('syncTimerTask: ', info)
-                const hasActive = info.timers?.some(timer => timer.status);
-                setIsTiming(hasActive);
-            },
-            fail: (err) => {
-                console.warn('syncTimerTask fail', err);
-            },
-        })
-    }
+    // const updateIsTiming = () => {
+    //     syncTimerTask({
+    //         deviceId: deviceId,
+    //         category: 'timer',
+    //         success: (info) => {
+    //             // setIsTiming(false)
+    //             console.log('syncTimerTask: ', info)
+    //             const hasActive = info.timers?.some(timer => timer.status);
+    //             setIsTiming(hasActive);
+    //         },
+    //         fail: (err) => {
+    //             console.warn('syncTimerTask fail', err);
+    //         },
+    //     })
+    // }
     
     // 圆环图标的顺序
     // const iconsArray = () => {
@@ -117,15 +124,25 @@ export default function TopTemperatureView() {
     //     IconType.low,//7
     // ]
 
+    // let iconsArray_auto: IconType[] = [
+    //     IconType.dry,//1
+    //     IconType.airSupply,//2
+    //     IconType.autoMode,//3
+    //     IconType.heat,//4
+    //     IconType.timing,//5
+    //     IconType.cool,//6
+    //     IconType.sleep,//7
+    //     IconType.low,//8
+    // ]
+
     let iconsArray_auto: IconType[] = [
-        IconType.dry,//1
-        IconType.airSupply,//2
-        IconType.autoMode,//3
-        IconType.heat,//4
-        IconType.timing,//5
-        IconType.cool,//6
-        IconType.sleep,//7
-        IconType.low,//8
+        IconType.airSupply,//1
+        IconType.dry,//2
+        IconType.heat,//3
+        IconType.autoMode,//4
+        IconType.cool,//5
+        IconType.sleep,//6
+        IconType.low,//7
     ]
 
     // 圆环中图标位置
@@ -143,10 +160,10 @@ export default function TopTemperatureView() {
         }
     }
 
-    useEffect(() => {
-        updateIsTiming();
-    //     console.log('updateIsTiming')
-    }, [deviceId])
+    // useEffect(() => {
+    //     updateIsTiming();
+    // //     console.log('updateIsTiming')
+    // }, [deviceId])
     
     useEffect(() => {
         temp_cRef.current = temp_c;
@@ -157,17 +174,26 @@ export default function TopTemperatureView() {
     
     // 定义一个函数handleMove，接收一个参数v
     const handleMove = (v: number) => {
+        if (unitMode.current==='airSupply') {
+            return
+        } else {
         // 调用setLocalTempPrt函数，将参数v传入
-        setLocalTempPrt(v);
+            setLocalTempPrt(v);
+        }
     };
     // 处理结束函数
     const handleEnd = (v: number) => {
-        // 设置本地温度
-        setLocalTempPrt(v);
-        // 将进度转换为温度
-        const temp = progressToTemp(v);
-        // 设置温度
-        setTemp(temp);
+        console.log('mode: ', unitMode.current)
+        if (unitMode.current==='airSupply') {
+            return
+        } else {
+            // 设置本地温度
+            setLocalTempPrt(v);
+            // 将进度转换为温度
+            const temp = progressToTemp(v);
+            // 设置温度
+            setTemp(temp);
+        }
     };
 
     // 进度条值 -> 温度值
@@ -191,7 +217,7 @@ export default function TopTemperatureView() {
     // 设置温度函数
     function setTemp(temp: number) {
         // 如果温度小于最小温度或大于最大温度，则返回
-        if (temp < setTempMin || temp > setTempMax) {
+        if (temp < (unitRef.current==='c' ? 16 : 61) || temp > (unitRef.current==='c' ? 31 : 88)) {
             return;
         }
         // 如果当前单位为摄氏度，则设置温度
@@ -402,10 +428,10 @@ export default function TopTemperatureView() {
                         />
                     )
                 }
-                else if (iconsArray_auto[index] === IconType.timing) {
-                    status = isTiming?IconStatus.on:IconStatus.off;
-                    // console.log('isTiming: ', isTiming)
-                }
+                // else if (iconsArray_auto[index] === IconType.timing) {
+                //     status = isTiming?IconStatus.on:IconStatus.off;
+                //     // console.log('isTiming: ', isTiming)
+                // }
                 else if (iconsArray_auto[index] === IconType.sleep) {
                     status = sleep?IconStatus.on:IconStatus.off;
                 }

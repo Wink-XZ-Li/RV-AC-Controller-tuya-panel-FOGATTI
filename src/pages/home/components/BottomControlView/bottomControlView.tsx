@@ -41,6 +41,7 @@ export default function BottomControlView(props: BottomControlViewProps) {
     // const isSupportAutoMode = useProps(state => state)["support_auto_mode"]
     // const isSupportLighting = useProps(state => state)["support_lighting"]
     // const isSupportSwing = useProps(state => state)["support_swing"]
+    const isSupportLight = useProps(state => state)["support_light"]
 
     const unit = useProps(state => state)["temp_unit_convert"]
     const unitRef = useRef(unit);
@@ -206,12 +207,16 @@ export default function BottomControlView(props: BottomControlViewProps) {
                 
                     {/* 主控制group */}
                     <View className={styles.controlGroup} style={(controlContentIndex !== 0)&&{marginBottom: '0px'}}>
-                        <IconButton 
+                        {/* <IconButton 
                         iconType={IconType.swing} 
                         iconStatus={swing ? IconStatus.selected : IconStatus.on} 
                         disabled={!switch_power&&fault !== 0}
                         onclick={() =>{
                             actions["switch_horizontal"].set(!swing);
+                        }}/> */}
+
+                        <IconButton iconType={IconType.timing} iconStatus={IconStatus.on} onclick={() =>{
+                            myOpenTimerPage()
                         }}/>
                         
                         <IconButton 
@@ -329,13 +334,13 @@ export default function BottomControlView(props: BottomControlViewProps) {
                 
                 {/* 副控制group */}
                 <View className={styles.controlGroup}>
-                    <IconButton 
+                    {isSupportLight&&<IconButton 
                     iconType={IconType.lighting} 
                     iconStatus={light ? IconStatus.selected : IconStatus.on} 
                     disabled={fault !== 0}
                     onclick={() =>{
                         actions["light"].set(!light);
-                    }}/>
+                    }}/>}
                     <IconButton 
                     iconType={IconType.sleep} 
                     iconStatus={sleep ? IconStatus.selected : IconStatus.on} 
@@ -343,9 +348,9 @@ export default function BottomControlView(props: BottomControlViewProps) {
                     onclick={() =>{
                         actions["sleep"].set(!sleep);
                     }}/>
-                    <IconButton iconType={IconType.timing} iconStatus={IconStatus.on} onclick={() =>{
+                    {/* <IconButton iconType={IconType.timing} iconStatus={IconStatus.on} onclick={() =>{
                         myOpenTimerPage()
-                    }}/>
+                    }}/> */}
                 </View>
 
                 {/* 滤芯 */}
