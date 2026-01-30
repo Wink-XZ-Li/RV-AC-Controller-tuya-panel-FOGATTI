@@ -12,7 +12,7 @@
     "lint": "eslint src --ext .js,.jsx,.ts,.tsx --fix"
   },
   "dependencies": {
-    "@ray-js/circle-progress": "0.0.12-beta-3",
+    "@ray-js/circle-progress": "^0.1.4",
     "@ray-js/components": "1.5.0",
     "@ray-js/components-ty": "^0.1.2",
     "@ray-js/components-ty-slider": "^0.3.3-beta-6",

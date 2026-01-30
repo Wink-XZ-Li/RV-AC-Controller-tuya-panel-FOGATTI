@@ -1,0 +1,130 @@
+{
+    "mmg4y0smgfpkmgge": {
+        "note": "Fogatti房车空调线控器",
+        "Id": "1",
+        "brand": "Fogatti",
+        "materials": "",
+        "odConfig": {
+            "1": {
+                "sku": "",	
+                "coding": ""
+            }
+        },
+        "mainUiConfig": {
+            "sleep": true,
+            "isRGBLight": false,
+            "light": true,
+            "filter": true,
+            "heatMode": true,
+            "furnace": false
+        }
+    },
+
+    "rtjt7vtjt6dunoqd": {
+        "note": "Fogatti房车空调-单冷不带灯",
+        "Id": "1",
+        "brand": "Fogatti",
+        "materials": "",
+        "odConfig": {
+            "1": {
+                "sku": "",	
+                "coding": ""
+            }
+        },
+        "mainUiConfig": {
+            "sleep": false,
+            "isRGBLight": false,
+            "light": false,
+            "filter": false,
+            "heatMode": false,
+            "furnace": true
+        }
+    },
+
+    "": {
+        "note": "KingRVer房车空调-单冷不带灯",
+        "Id": "2",
+        "brand": "KingRVer",
+        "materials": "",
+        "odConfig": {
+            "1": {
+                "sku": "",	
+                "coding": ""
+            }
+        },
+        "mainUiConfig": {
+            "sleep": false,
+            "isRGBLight": false,
+            "light": false,
+            "filter": false,
+            "heatMode": false,
+            "furnace": true
+        }
+    },
+
+    "t9t7lj3rhajwsheo": {
+        "note": "Fogatti房车空调-单冷带单色灯",
+        "Id": "1",
+        "brand": "Fogatti",
+        "materials": "",
+        "odConfig": {
+            "1": {
+                "sku": "",	
+                "coding": ""
+            }
+        },
+        "mainUiConfig": {
+            "sleep": false,
+            "isRGBLight": false,
+            "light": true,
+            "filter": false,
+            "heatMode": false,
+            "furnace": true
+        }
+    },
+
+    "bxud7iebvak5uolk": {
+        "note": "Fogatti房车空调-冷暖带单色灯",
+        "Id": "1",
+        "brand": "Fogatti",
+        "materials": "",
+        "odConfig": {
+            "1": {
+                "sku": "",	
+                "coding": ""
+            }
+        },
+        "mainUiConfig": {
+            "sleep": false,
+            "isRGBLight": false,
+            "light": true,
+            "filter": false,
+            "heatMode": true,
+            "furnace": true
+        }
+    },
+
+    "euihfxmzqhzv0bya": {
+        "note": "Fogatti房车空调-冷暖带可调灯",
+        "Id": "1",
+        "brand": "Fogatti",
+        "materials": "",
+        "odConfig": {
+            "1": {
+                "sku": "",	
+                "coding": ""
+            }
+        },
+        "mainUiConfig": {
+            "sleep": false,
+            "isRGBLight": true,
+            "light": true,
+            "filter": false,
+            "heatMode": true,
+            "furnace": true
+        }
+    }
+    
+
+
+}

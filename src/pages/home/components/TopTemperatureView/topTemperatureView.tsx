@@ -6,6 +6,7 @@ import styles from './topTemperatureView.module.less';
 import Strings from '@/i18n';
 import { IconStatus, IconType, SvgIcon } from '../BottomControlView/IconButton/iconBotton';
 import RayCircleProgress from '@ray-js/circle-progress';
+import idodConfig from '../../../../configuration/IdOdConfig.json';
 
 // 根据传入的参数，计算每个图标的坐标位置
 function getIconPositions(iconCount, radius, centerX, centerY) {
@@ -45,6 +46,7 @@ function getIconPositions(iconCount, radius, centerX, centerY) {
 export default function TopTemperatureView() {
     const dpSchema = useDpSchema();
     const devInfo = useDevInfo();
+    const pid = devInfo['productId'];
     // const dpState = useProps(state => state); // 获取所有dpState
     const actions = useActions();
 
@@ -67,15 +69,10 @@ export default function TopTemperatureView() {
     }, [mode]);
 
     const fault = useProps(state => state)['fault']
-    // const isSupportTurboSpeed = useProps(state => state)["support_turbo_speed"]
-    // const isSupportAutoMode = useProps(state => state)["support_auto_mode"]
-    // const isSupportLighting = useProps(state => state)["support_lighting"]
 
     const [localTempPrt, setLocalTempPrt] = useState(0);
     const [isPressingAdd, setIsPressingAdd] = useState(false);
     const [isPressingReduce, setIsPressingReduce] = useState(false);
-
-    // const [isTiming, setIsTiming] = useState(false);
 
     const setTempMin = unitRef.current==='c' ? 16 : 61;
     const setTempMax = unitRef.current==='c' ? 31 : 88;
@@ -87,22 +84,6 @@ export default function TopTemperatureView() {
     const {
         query: { deviceId }
       } = getLaunchOptionsSync();
-    // 更新是否有定时器在运行；
-    // const updateIsTiming = () => {
-    //     syncTimerTask({
-    //         deviceId: deviceId,
-    //         category: 'timer',
-    //         success: (info) => {
-    //             // setIsTiming(false)
-    //             console.log('syncTimerTask: ', info)
-    //             const hasActive = info.timers?.some(timer => timer.status);
-    //             setIsTiming(hasActive);
-    //         },
-    //         fail: (err) => {
-    //             console.warn('syncTimerTask fail', err);
-    //         },
-    //     })
-    // }
     
     // 圆环图标的顺序
     // const iconsArray = () => {
@@ -145,8 +126,30 @@ export default function TopTemperatureView() {
         IconType.low,//7
     ]
 
+    let iconsArray_noAuto_noSleep: IconType[] = [
+        IconType.airSupply,//1
+        IconType.dry,//2
+        IconType.heat,//3
+        IconType.autoMode,//4
+         IconType.cool,//5
+        // IconType.sleep,//6
+        IconType.airSupply,//7
+        
+    ]
+
+    const iconsArray = () : IconType[] => {
+        if (pid === "mmg4y0smgfpkmgge") {
+            return iconsArray_auto
+        } 
+        else if (pid === "rtjt7vtjt6dunoqd") {
+            console.log('iconsArray_noAuto_noSleep: ', iconsArray_noAuto_noSleep)
+            return iconsArray_noAuto_noSleep
+        }
+        return []
+    }
+
     // 圆环中图标位置
-    const iconPositions = getIconPositions(iconsArray_auto.length, 160, 375, 375)
+    const iconPositions = getIconPositions(iconsArray().length, 160, 375, 375)
     
     // 根据unitRef的值返回温度单位
     const tempUnit = () : string => {

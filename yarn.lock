@@ -2277,10 +2277,10 @@
   dependencies:
     "@ray-js/api" "1.6.0"
 
-"@ray-js/circle-progress@0.0.12-beta-3":
-  version "0.0.12-beta-3"
-  resolved "https://registry.npmjs.org/@ray-js/circle-progress/-/circle-progress-0.0.12-beta-3.tgz#12f6aeda06e1de2a85ecc197ae142a2d74380c23"
-  integrity sha512-44GIjHfnTiG0esWsuHaKK5xeaiX8TYiyLm6/KrMTtzmAU7BROdQdQgy2eI7JDoavP5vaRgi09lyfuBk4Glz4AA==
+"@ray-js/circle-progress@^0.1.4":
+  version "0.1.4"
+  resolved "https://registry.yarnpkg.com/@ray-js/circle-progress/-/circle-progress-0.1.4.tgz#8ecab066b406c5c5a1ff0244d2fb2b34abc2fbb8"
+  integrity sha512-iHEtjtTLMLVAU69vN24Qa9xRIjd0DbAwbeB6CmUEWTtgyKEcn2WBGJ7yGcJgLjIIjs6aXl0iya2oGkSB1HaDPg==
 
 "@ray-js/cli@^1.4.45":
   version "1.6.0"

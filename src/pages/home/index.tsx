@@ -1,11 +1,12 @@
 import React, { useRef, useState, useEffect, useMemo } from 'react';
-import { Text, View, ScrollView, navigateTo, Map, Image, showModal,Modal, setTabBarStyle, Button, Slider,  MovableView, MovableArea, } from '@ray-js/ray';
-import { useActions, useDevInfo, useDpSchema, useProps } from "@ray-js/panel-sdk";
+import { Text, View, ScrollView, navigateTo, Map, Image, showModal,Modal, setTabBarStyle, Button, Slider,  MovableView, MovableArea, device, } from '@ray-js/ray';
+import { useActions, useDevice, useDevInfo, useDpSchema, useProps } from "@ray-js/panel-sdk";
 import { TopBar } from '@/components';
 import styles from './index.module.less';
 import Strings from '@/i18n';
 import BottomControlView from './components/BottomControlView/bottomControlView';
 import TopTemperatureView from './components/TopTemperatureView/topTemperatureView';
+import idodConfig from '../../configuration/IdOdConfig.json';
 
 
 export function Home () {
