@@ -11,7 +11,7 @@
     "DeviceKit": "4.0.8",
     "BizKit": "4.2.0"
   },
-  "baseversion": "2.27.0",
+  "baseversion": "2.30.11",
   "projectname": "RV-AC-Controller",
   "devMode": "ray",
   "compileType": "miniprogram",

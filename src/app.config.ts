@@ -11,7 +11,7 @@ export const thing = {
   "pages": [
     "pages/home/index",
     "pages/filter/FilterView",
-    "pages/history/index",
+    "pages/history/index"
   ]
 };
 

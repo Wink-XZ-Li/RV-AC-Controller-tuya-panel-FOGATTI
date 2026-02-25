@@ -1,0 +1,110 @@
+.lightControlPanel {
+  width: 100%;
+  
+}
+
+.lightSlider {
+  margin-bottom: 16px;
+  margin-top: 16px;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.sliderLabel {
+  display: block;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.sliderContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sliderValue {
+  min-width: 40px;
+  text-align: center;
+  font-size: 12px;
+  color: #666;
+}
+
+.sliderTrack {
+  height: 20px;
+  background-color: #e0e0e0;
+  border-radius: 10px;
+  position: relative;
+  cursor: pointer;
+}
+
+.sliderFill {
+  height: 100%;
+  background: linear-gradient(to right, #8adcec, #4c99fa);
+  border-radius: 10px;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.tempGradient {
+  height: 100%;
+  background: linear-gradient(to right, #ffd700, #87ceeb);
+  border-radius: 10px;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.sliderThumb {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  background-color: #fff;
+  border: 2px solid #333;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.colorSelection {
+  margin-top: 8px;
+}
+
+.colorPresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.colorPresetBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  background-color: transparent;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  padding: 0;
+}
+
+.colorPresetBtn:hover {
+  border-color: #666;
+}
+
+.colorPresetBtn.selectedColor {
+  border-color: #333;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #333;
+}
+
+.singleLightControl {
+  width: 100%;
+}
+
+.rgbLightControl {
+  width: 100%;
+}

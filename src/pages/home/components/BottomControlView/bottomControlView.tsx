@@ -6,6 +6,8 @@ import styles from './bottomControlView.module.less';
 import Slider from '@ray-js/components-ty-slider';
 import IconButton, { IconStatus, IconType, SvgIcon } from './IconButton/iconBotton';
 import { createSelectorQuery } from '@ray-js/ray';
+import { useDeviceConfig } from '@/hooks/useDeviceConfig';
+import LightControl from '@/components/LightControl/LightControl';
 
 
 type BottomControlViewProps = {
@@ -21,33 +23,46 @@ export default function BottomControlView(props: BottomControlViewProps) {
     const {
         query: { deviceId }
       } = getLaunchOptionsSync();
-    const devInfo = useDevInfo();
+
     // const dpState = useProps(state => state); // 获取所有dpState
     const actions = useActions();
+
+    // 获取设备配置
+    const { 
+        pid, 
+        sleep: showSleep, 
+        light: showLight, editBrightness, editTemp, editRGB, 
+        filter: showFilter, 
+        heatMode: showHeatMode,
+        autoMode: showAutoMode,
+        turboSpeed: showTurboSpeed,
+        offSpeed: showOffSpeed,
+        furnace: showFurnace
+    } = useDeviceConfig();
 
     const switch_power = useProps(state => state)["switch"]
     const temp_c = useProps(state => state)['temp_set']
     const temp_f = useProps(state => state)['temp_set_f']
     const mode = useProps(state => state)["mode"]
     const fanSpeed = useProps(state => state)["fan_speed_enum"]
-    const heaterLinkSwitch = useProps(state => state)["heat"]
-    const light = useProps(state => state)["light"]
+    const furnaceSwitch = useProps(state => state)["heat"]
     const sleep = useProps(state => state)["sleep"]
     const filter_health = useProps(state => state)["filter_health"]
     // 扫风档位
     const gearVertical = useProps(state => state)["gear_vertical"]
     const swing = useProps(state => state)["switch_horizontal"]
-    // const isSupportTurboSpeed = useProps(state => state)["support_turbo_speed"]
-    // const isSupportAutoMode = useProps(state => state)["support_auto_mode"]
-    // const isSupportLighting = useProps(state => state)["support_lighting"]
-    // const isSupportSwing = useProps(state => state)["support_swing"]
-    const isSupportLight = useProps(state => state)["support_light"]
 
     const unit = useProps(state => state)["temp_unit_convert"]
+    
     const unitRef = useRef(unit);
     
     const fault = useProps(state => state)['fault']
     const disable = !switch_power || (fault !== 0)
+
+    // 灯光控制
+    const light = useProps(state => state)["light"]
+    const colorTemp = useProps(state => state)["color_temp"]
+    const brightness = useProps(state => state)["brightness"]
 
     // 1: 风速；2: 模式；3: 扫风；其他：隐藏
     const [controlContentIndex, setControlContentIndex] = useState(0);
@@ -132,12 +147,13 @@ export default function BottomControlView(props: BottomControlViewProps) {
         }
     }
 
+/**
+ * 打开定时器页面函数
+ * 用于配置设备的定时器相关参数
+ */
     function myOpenTimerPage() {
         const setTempCRangeKeys = Array.from({ length: 16 }, (_, i) => i + 16);
         const setTempFRangeKeys = Array.from({ length: 28 }, (_, i) => i + 61);
-        const speedRangeKeys = ['low', 'middle', 'high'];
-        const modeRangeKeys = ['cool', 'heat', 'airSupply', 'dry', 'autoMode'];
-        const swingRangeKeys = ['30', '60', '90', 'auto'];
 
         openTimerPage({
             deviceId,
@@ -274,35 +290,43 @@ export default function BottomControlView(props: BottomControlViewProps) {
                 </View>
 
                 {/* 模式控制 */}
-                <View className={`${controlContentIndex===2?styles.controlGroupShow:styles.controlGroupCollapse} ${controlContentIndex===2&&styles.modeHeight}`} id='modeMarker'>
-                    <IconButton iconType={IconType.cool} iconStatus={mode === 'cool' ? IconStatus.selected : IconStatus.on} onclick={() =>{
+                <View className={`${controlContentIndex===2?styles.controlGroupShow:styles.controlGroupCollapse} ${controlContentIndex===2&&(showHeatMode&&showAutoMode)&&styles.modeHeight}`} id='modeMarker'>
+                    <IconButton 
+                    iconType={IconType.cool} 
+                    iconStatus={mode === 'cool' ? IconStatus.selected : IconStatus.on} 
+                    disabled={furnaceSwitch}
+                    onclick={() =>{
                         if (mode !== 'cool') {actions["mode"].set('cool')}
                     }}/>
-                    <IconButton iconType={IconType.heat} iconStatus={mode === 'heat' ? IconStatus.selected : IconStatus.on} onclick={() =>{
+                    {showHeatMode && <IconButton iconType={IconType.heat} iconStatus={mode === 'heat' ? IconStatus.selected : IconStatus.on} onclick={() =>{
                         if (mode !== 'heat') {actions["mode"].set('heat')}
-                    }}/>
+                    }}/>}
                     <IconButton iconType={IconType.airSupply} iconStatus={mode === 'airSupply' ? IconStatus.selected : IconStatus.on} onclick={() =>{
                         if (mode !== 'airSupply') {actions["mode"].set('airSupply')}
                     }}/>
-                    <IconButton iconType={IconType.dry} iconStatus={mode === 'dry' ? IconStatus.selected : IconStatus.on} onclick={() =>{
+                    <IconButton 
+                    iconType={IconType.dry} 
+                    iconStatus={mode === 'dry' ? IconStatus.selected : IconStatus.on} 
+                    disabled={furnaceSwitch}
+                    onclick={() =>{
                         if (mode !== 'dry') {actions["mode"].set('dry')}
                     }}/>
-                    <IconButton iconType={IconType.autoMode} iconStatus={mode === 'autoMode' ? IconStatus.selected : IconStatus.on} onclick={() =>{
+                    {showAutoMode && <IconButton iconType={IconType.autoMode} iconStatus={mode === 'autoMode' ? IconStatus.selected : IconStatus.on} onclick={() =>{
                         if (mode !== 'autoMode') {actions["mode"].set('autoMode')}
-                    }}/>
+                    }}/>}
                 </View>
 
                 {/* 风速控制 */}
+                {(!showOffSpeed||!(showOffSpeed&&(mode=='airSupply'||furnaceSwitch&&mode=='heat')))&&
                 <View className={`${controlContentIndex===1?styles.speedGroupShow:styles.speedGroupCollapse} ${controlContentIndex===1&&styles.speedHeight}`} id='speedMarker'> 
-                    <View style={{touchAction: 'pan-x'}}
-                    >
+                    <View style={{touchAction: 'pan-x'}}>
                         <Slider
                             min={0}
-                            max={2}
-                            maxTrackHeight="36rpx"
-                            maxTrackRadius="18rpx"
-                            maxTrackColor="#ffffff"//"linear-gradient(to right, #8adcec, #4c99fa)"
-                            minTrackHeight="36rpx"
+                            max={showTurboSpeed ? 3 : 2}
+                            maxTrackHeight="46rpx"
+                            maxTrackRadius="23rpx"
+                            maxTrackColor="#ffffff"
+                            minTrackHeight="46rpx"
                             minTrackColor="linear-gradient(to right, #8adcec, #4c99fa)"
                             hideThumbButton={fanSpeed === 'auto'}
                             value={fanSpeed === 'turbo' ? 3 : (fanSpeed === 'low' ? 0 : (fanSpeed === 'middle' ? 1 : 2))}
@@ -329,32 +353,101 @@ export default function BottomControlView(props: BottomControlViewProps) {
                         <View style={{width: "20px", height:"20px", display : 'flex'}}>
                             <SvgIcon iconType={IconType.high} iconStatus={IconStatus.on} width={18.5} height={18.5}/>
                         </View>
+                        {showTurboSpeed &&
+                        <View style={{width: "20px", height:"20px", display : 'flex'}}>
+                            <SvgIcon iconType={IconType.turbo} iconStatus={IconStatus.on} width={18.5} height={18.5}/>
+                        </View>
+                        }
                     </View>
-                </View>
+                </View>}
+
+                {/* 风速控制 送风模式，风速可关闭；当取暖器联动开启，制热模式，风速可关闭 */}
+                {showOffSpeed&&(mode=='airSupply'||furnaceSwitch&&mode=='heat')&&
+                <View className={`${controlContentIndex===1?styles.speedGroupShow:styles.speedGroupCollapse} ${controlContentIndex===1&&styles.speedHeight}`} id='speedMarker'> 
+                    <View style={{touchAction: 'pan-x'}}>
+                        <Slider
+                            min={0}
+                            max={4}//{showTurboSpeed ? 4 : 3}
+                            maxTrackHeight="46rpx"
+                            maxTrackRadius="23rpx"
+                            maxTrackColor="#ffffff"
+                            minTrackHeight="46rpx"
+                            minTrackColor="linear-gradient(to right, #8adcec, #4c99fa)"
+                            hideThumbButton={fanSpeed === 'auto'}
+                            value={fanSpeed === 'turbo' ? 4 : (fanSpeed === 'low' ? 1 : (fanSpeed === 'middle' ? 2 : (fanSpeed === 'high' ? 3 : 0)))}
+                            onChange={() => {
+                              props.onUsingSlider(true)  
+                            }}
+                            onAfterChange={(value) => {
+                                props.onUsingSlider(false)
+                                if (value === 0) {actions["fan_speed_enum"].set('off')}
+                                else if (value === 1) {actions["fan_speed_enum"].set('low')}
+                                else if (value === 2) {actions["fan_speed_enum"].set('middle')}
+                                else if (value === 3) {actions["fan_speed_enum"].set('high')}
+                                else if (value === 4) {actions["fan_speed_enum"].set('turbo')}
+                            }}
+                        />
+                    </View>
+                    <View className={styles.speedGroupIconRow}>
+                        <View style={{width: "20px", height:"20px", display: 'flex',color: 'black'}}>
+                            off
+                        </View>
+                        <View style={{width: "20px", height:"20px", display: 'flex'}}>
+                            <SvgIcon iconType={IconType.low} iconStatus={IconStatus.on} width={18.5} height={18.5}/>
+                        </View>
+                        <View style={{width: "20px", height:"20px", display : 'flex'}}>
+                            <SvgIcon iconType={IconType.medium} iconStatus={IconStatus.on} width={18.5} height={18.5}/>
+                        </View>
+                        <View style={{width: "20px", height:"20px", display : 'flex'}}>
+                            <SvgIcon iconType={IconType.high} iconStatus={IconStatus.on} width={18.5} height={18.5}/>
+                        </View>
+                        {showTurboSpeed &&
+                        <View style={{width: "20px", height:"20px", display : 'flex'}}>
+                            <SvgIcon iconType={IconType.turbo} iconStatus={IconStatus.on} width={18.5} height={18.5}/>
+                        </View>
+                        }
+                    </View>
+                </View>}
                 
-                {/* 副控制group */}
-                <View className={styles.controlGroup}>
-                    {isSupportLight&&<IconButton 
-                    iconType={IconType.lighting} 
-                    iconStatus={light ? IconStatus.selected : IconStatus.on} 
-                    disabled={fault !== 0}
-                    onclick={() =>{
-                        actions["light"].set(!light);
-                    }}/>}
-                    <IconButton 
-                    iconType={IconType.sleep} 
-                    iconStatus={sleep ? IconStatus.selected : IconStatus.on} 
-                    disabled={disable||(mode !== 'heat' && mode !== 'cool')}
-                    onclick={() =>{
-                        actions["sleep"].set(!sleep);
-                    }}/>
-                    {/* <IconButton iconType={IconType.timing} iconStatus={IconStatus.on} onclick={() =>{
-                        myOpenTimerPage()
-                    }}/> */}
-                </View>
+                {/* 副控制 + 灯光 group */}
+                {(showLight || showSleep) && 
+                <View className={styles.lightControlGroup}>
+                    <View style={{gridTemplateColumns: "repeat(4, 1fr)", gap: "60rpx", display: 'grid'}}>
+                        {showLight && 
+                        <IconButton 
+                        iconType={IconType.lighting} 
+                        iconStatus={light ? IconStatus.selected : IconStatus.on} 
+                        disabled={fault !== 0}
+                        onclick={() =>{
+                            actions["light"].set(!light);
+                        }}/>}
+                        {showSleep && 
+                        <IconButton 
+                        iconType={IconType.sleep} 
+                        iconStatus={sleep ? IconStatus.selected : IconStatus.on} 
+                        disabled={disable||(mode !== 'heat' && mode !== 'cool')}
+                        onclick={() =>{
+                            actions["sleep"].set(!sleep);
+                        }}/>}
+                        {showFurnace && 
+                        <IconButton 
+                        iconType={IconType.heatLink} 
+                        iconStatus={furnaceSwitch ? IconStatus.selected : IconStatus.on}
+                        disabled={switch_power&&(mode==='cool'||mode==='dry')} 
+                        onclick={() =>{
+                            actions["heat"].set(!furnaceSwitch);
+                        }}/>}
+                    </View>
+
+                    {/* 灯光控制组件 - 根据设备配置显示不同类型的灯光控制 */}
+                    {showLight &&
+                    <LightControl editBrightness={editBrightness} editTemp={editTemp}
+                    onUsingSlider={props.onUsingSlider}
+                    />}
+                </View>}
 
                 {/* 滤芯 */}
-                <View className={styles.filter}>
+                {showFilter && <View className={styles.filter}>
                     <Button 
                         className={styles.sectionBtn}
                         onClick={ () => {
@@ -370,7 +463,7 @@ export default function BottomControlView(props: BottomControlViewProps) {
                             <path fill='black' fill-rule='nonzero' d="M5.04 4.44l-4.56 -4.44 -0.47 0.48 4.37 4.24 -4.37 4.24 0.47 0.49 4.57 -4.45c0.02,-0.02 0.05,-0.05 0.06,-0.07 0.11,-0.18 0.07,-0.34 -0.07,-0.49z"/>
                         </Svg>
                     </Button>
-                </View>
+                </View>}
  
                 {/* 图表 */}
                 <View className={styles.filter}>

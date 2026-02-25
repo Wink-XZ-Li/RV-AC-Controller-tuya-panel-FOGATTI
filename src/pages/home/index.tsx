@@ -6,7 +6,7 @@ import styles from './index.module.less';
 import Strings from '@/i18n';
 import BottomControlView from './components/BottomControlView/bottomControlView';
 import TopTemperatureView from './components/TopTemperatureView/topTemperatureView';
-import idodConfig from '../../configuration/IdOdConfig.json';
+import { useDeviceConfig } from '@/hooks/useDeviceConfig';
 
 
 export function Home () {
@@ -14,6 +14,9 @@ export function Home () {
   const devInfo = useDevInfo();
   const dpState = useProps(state => state);
   const actions = useActions();
+
+  // 获取设备配置
+  const { pid, sleep: showSleep, light: showLight, editBrightness, editTemp, editRGB, filter: showFilter, heatMode: showHeatMode, furnace: showFurnace } = useDeviceConfig();
 
   // 产品属性
   const switch_power = useProps(state => state)["switch"]

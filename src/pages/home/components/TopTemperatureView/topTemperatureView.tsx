@@ -6,7 +6,8 @@ import styles from './topTemperatureView.module.less';
 import Strings from '@/i18n';
 import { IconStatus, IconType, SvgIcon } from '../BottomControlView/IconButton/iconBotton';
 import RayCircleProgress from '@ray-js/circle-progress';
-import idodConfig from '../../../../configuration/IdOdConfig.json';
+import { useDeviceConfig } from '@/hooks/useDeviceConfig';
+import deviceConfigs, { MainUiConfig } from '@/config/deviceConfigs';
 
 // 根据传入的参数，计算每个图标的坐标位置
 function getIconPositions(iconCount, radius, centerX, centerY) {
@@ -43,12 +44,41 @@ function getIconPositions(iconCount, radius, centerX, centerY) {
     return positions;
 }
 
+// 根据设备配置动态生成图标数组
+function generateIconsArray(uiConfig: MainUiConfig): IconType[] {
+    const icons: IconType[] = [];
+    
+    // 根据配置添加相应的图标
+    icons.push(IconType.airSupply);
+    icons.push(IconType.dry);
+    if (uiConfig.heatMode) icons.push(IconType.heat);
+    if (uiConfig.autoMode) icons.push(IconType.autoMode);
+    icons.push(IconType.cool)
+    if (uiConfig.sleep) icons.push(IconType.sleep);
+    // if (uiConfig.turboSpeed) icons.push(IconType.turbo);
+    // if (uiConfig.autoSpeed) icons.push(IconType.autoSpeed);
+    if (uiConfig.light) icons.push(IconType.lighting);
+    if (uiConfig.furnace) icons.push(IconType.heatLink);
+    
+    // 默认添加低风速图标
+    icons.push(IconType.low);
+    console.log('icons:', icons);
+    return icons;
+}
+
 export default function TopTemperatureView() {
     const dpSchema = useDpSchema();
     const devInfo = useDevInfo();
     const pid = devInfo['productId'];
     // const dpState = useProps(state => state); // 获取所有dpState
     const actions = useActions();
+
+    // 获取设备配置
+    const { sleep: showSleep, light: showLight, editBrightness, editTemp, editRGB, filter: showFilter, heatMode: showHeatMode } = useDeviceConfig();
+    
+    // 获取当前设备的完整配置
+    const currentDeviceConfig = deviceConfigs[pid] || null;
+    const mainUiConfig = currentDeviceConfig?.mainUiConfig;
 
     const switch_power = useProps(state => state)["switch"]
     const unit = useProps(state => state)["temp_unit_convert"]
@@ -62,6 +92,9 @@ export default function TopTemperatureView() {
     const fanSpeed = useProps(state => state)["fan_speed_enum"]
     const mode = useProps(state => state)["mode"]
     const unitMode = useRef(mode);
+
+    const light = useProps(state => state)["light"]
+    const furnaceSwitch = useProps(state => state)["heat"]
 
     // 每次 mode 变化时，手动更新 ref
     useEffect(() => {
@@ -85,68 +118,34 @@ export default function TopTemperatureView() {
         query: { deviceId }
       } = getLaunchOptionsSync();
     
-    // 圆环图标的顺序
-    // const iconsArray = () => {
-    //     let icons: IconType[] = [IconType.cool, IconType.dry, IconType.heat, IconType.airSupply, IconType.timing, IconType.sleep]
-    //     if (isSupportAutoMode) {
-    //         icons.splice(3, 0, IconType.autoMode)
-    //     }
-    //     console.log('isSupportAutoMode: ',isSupportAutoMode, '; icons.length: ', icons.length)
-    //     return icons
-    // }
-
-    // let iconsArray_noAuto: IconType[] = [
-    //     IconType.airSupply,//1
-    //     IconType.dry,//2
-    //     IconType.heat,//3
-    //     IconType.timing,//4
-    //     IconType.cool,//5
-    //     IconType.sleep,//6
-    //     IconType.low,//7
-    // ]
-
-    // let iconsArray_auto: IconType[] = [
-    //     IconType.dry,//1
-    //     IconType.airSupply,//2
-    //     IconType.autoMode,//3
-    //     IconType.heat,//4
-    //     IconType.timing,//5
-    //     IconType.cool,//6
-    //     IconType.sleep,//7
-    //     IconType.low,//8
-    // ]
-
-    let iconsArray_auto: IconType[] = [
-        IconType.airSupply,//1
-        IconType.dry,//2
-        IconType.heat,//3
-        IconType.autoMode,//4
-        IconType.cool,//5
-        IconType.sleep,//6
-        IconType.low,//7
-    ]
-
-    let iconsArray_noAuto_noSleep: IconType[] = [
-        IconType.airSupply,//1
-        IconType.dry,//2
-        IconType.heat,//3
-        IconType.autoMode,//4
-         IconType.cool,//5
-        // IconType.sleep,//6
-        IconType.airSupply,//7
-        
-    ]
-
-    const iconsArray = () : IconType[] => {
-        if (pid === "mmg4y0smgfpkmgge") {
-            return iconsArray_auto
-        } 
-        else if (pid === "rtjt7vtjt6dunoqd") {
-            console.log('iconsArray_noAuto_noSleep: ', iconsArray_noAuto_noSleep)
-            return iconsArray_noAuto_noSleep
+    // 根据设备 PID 获取对应的 UI 配置
+    const deviceConfig = deviceConfigs[pid];
+    const uiConfig = deviceConfig ? deviceConfig.mainUiConfig : null;
+    
+    // 根据配置动态生成图标数组
+    const iconsArray = (): IconType[] => {
+        if (uiConfig) {
+            return generateIconsArray(uiConfig);
+        } else {
+            // 默认配置，保持向后兼容
+            const defaultConfig: MainUiConfig = {
+                sleep: showSleep,
+                heatMode: showHeatMode,
+                autoMode: true,
+                turboSpeed: false,
+                autoSpeed: false,
+                light: showLight,
+                editBrightness: false,
+                editTemp: false,
+                editRGB: false,
+                filter: showFilter,
+                furnace: false
+            };
+            return generateIconsArray(defaultConfig);
         }
-        return []
-    }
+    };
+
+    console
 
     // 圆环中图标位置
     const iconPositions = getIconPositions(iconsArray().length, 160, 375, 375)
@@ -292,7 +291,7 @@ export default function TopTemperatureView() {
     const cricleView = (
         <View className={`${styles.newTempView}`}>
             {/* 漫反射背景 */}
-            <Image className={styles.bgColor} src= {require('src/images/bgColor.png')} ></Image>
+            <Image className={styles.bgColor} src= {require('@/images/bgColor.png')} ></Image>
             {/* 白色圆环 */}
             <View className={styles.whiteCircle}></View>
             {/* 温度滑条 */}
@@ -387,67 +386,80 @@ export default function TopTemperatureView() {
             {/* 图标 */}
             <View className={styles.icons}>
             {iconPositions.map((pos, index) => {
-                // IconType.cool, IconType.dry, IconType.heat, IconType.autoMode, IconType.airSupply, IconType.timing, IconType.sleep
+                const currentIconType = iconsArray()[index];
                 var status = IconStatus.on;
-                if (iconsArray_auto[index] === IconType.cool) {
-                    status = mode==='cool'?IconStatus.on:IconStatus.off;
+                
+                // 根据图标类型确定状态
+                switch(currentIconType) {
+                    case IconType.cool:
+                        status = mode==='cool'?IconStatus.on:IconStatus.off;
+                        break;
+                    case IconType.dry:
+                        status = mode==='dry'?IconStatus.on:IconStatus.off;
+                        break;
+                    case IconType.heat:
+                        status = mode==='heat'?IconStatus.on:IconStatus.off;
+                        break;
+                    case IconType.autoMode:
+                        status = mode==='autoMode'?IconStatus.on:IconStatus.off;
+                        break;
+                    case IconType.airSupply:
+                        status = mode==='airSupply'?IconStatus.on:IconStatus.off;
+                        break;
+                    case IconType.sleep:
+                        status = sleep?IconStatus.on:IconStatus.off;
+                        break;
+                    case IconType.low:
+                    case IconType.medium:
+                    case IconType.high:
+                    case IconType.turbo:
+                    case IconType.autoSpeed:
+                        // 风速相关图标处理
+                        let type = IconType.low;
+                        if (fanSpeed === 'low') {
+                            type = IconType.low;
+                        }
+                        else if (fanSpeed === 'middle') {
+                            type = IconType.medium;
+                        }
+                        else if (fanSpeed === 'high') {
+                            type = IconType.high;
+                        }
+                        else if (fanSpeed === 'turbo') {
+                            type = IconType.turbo;
+                        }
+                        else if (fanSpeed === 'auto') {
+                            type = IconType.autoSpeed;
+                        }
+                        return (
+                            <SvgIcon
+                            iconType={type}
+                            iconStatus={IconStatus.on}
+                            left={(pos.x - 37 / 2)+'rpx'}
+                            top={(pos.y - 37 / 2)+'rpx'}
+                            width={18.5} height={18.5}
+                            />
+                        );
+                    case IconType.lighting:
+                        status = light?IconStatus.on:IconStatus.off;
+                        break;
+                    case IconType.heatLink:
+                        status = furnaceSwitch?IconStatus.on:IconStatus.off;
+                        break;
+                    default:
+                        status = IconStatus.off;
+                        break;
                 }
-                else if (iconsArray_auto[index] === IconType.dry) {
-                    status = mode==='dry'?IconStatus.on:IconStatus.off;
-                }
-                else if (iconsArray_auto[index] === IconType.heat) {
-                    status = mode==='heat'?IconStatus.on:IconStatus.off;
-                }
-                else if (iconsArray_auto[index] === IconType.autoMode) {
-                    status = mode==='autoMode'?IconStatus.on:IconStatus.off;
-                }
-                else if (iconsArray_auto[index] === IconType.airSupply) {
-                    status = mode==='airSupply'?IconStatus.on:IconStatus.off;
-                }
-                else if (iconsArray_auto[index] === IconType.low) {
-                    let type = IconType.low;
-                    if (fanSpeed === 'low') {
-                        type = IconType.low;
-                    }
-                    else if (fanSpeed === 'middle') {
-                        type = IconType.medium;
-                    }
-                    else if (fanSpeed === 'high') {
-                        type = IconType.high;
-                    }
-                    else if (fanSpeed === 'turbo') {
-                        type = IconType.trubo;
-                    }
-                    else if (fanSpeed === 'auto') {
-                        type = IconType.autoSpeed;
-                    }
-                    return (
-                        <SvgIcon
-                        iconType={type}
-                        iconStatus={IconStatus.on}
-                        left={(pos.x - 37 / 2)+'rpx'}
-                        top={(pos.y - 37 / 2)+'rpx'}
-                        width={18.5} height={18.5}
-                        />
-                    )
-                }
-                // else if (iconsArray_auto[index] === IconType.timing) {
-                //     status = isTiming?IconStatus.on:IconStatus.off;
-                //     // console.log('isTiming: ', isTiming)
-                // }
-                else if (iconsArray_auto[index] === IconType.sleep) {
-                    status = sleep?IconStatus.on:IconStatus.off;
-                }
+                
                 return (
                     <SvgIcon
-                    iconType={iconsArray_auto[index]}
+                    iconType={currentIconType}
                     iconStatus={status}
                     left={(pos.x - 37 / 2)+'rpx'}
                     top={(pos.y - 37 / 2)+'rpx'}
                     width={18.5} height={18.5}
                     />
                 )
-                
             })}
             </View>
         </View>

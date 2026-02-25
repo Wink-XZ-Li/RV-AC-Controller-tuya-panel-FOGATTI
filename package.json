@@ -19,6 +19,7 @@
     "@ray-js/components-ty-tabs": "0.0.14",
     "@ray-js/framework": "1.5.0",
     "@ray-js/icons": "^1.6.12",
+    "@ray-js/lamp-style-slider": "^0.0.5",
     "@ray-js/panel-sdk": "^1.13.1",
     "@ray-js/ray": "^1.5.27",
     "@ray-js/ray-error-catch": "^0.0.20",

@@ -19,7 +19,7 @@ export default function FilterView() {
         <View className={styles.view}>
             <View className={styles.view2}>
             <View className={styles.section}>
-                <Image className={styles.image} src= {require('src/images/filter.png')} />
+                <Image className={styles.image} src= {require('@/images/filter.png')} />
             </View>
             <View className={`${styles.textSection} ${styles.section}`}>
                 <View className={styles.row}>
