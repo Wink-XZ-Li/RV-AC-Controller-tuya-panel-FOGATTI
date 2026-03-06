@@ -22,7 +22,6 @@ export interface ProductConfig {
   Id: string;
   brand: string;
   materials: string;
-  odConfig: any;
   mainUiConfig: MainUiConfig;
 }
 
